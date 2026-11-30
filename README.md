@@ -1,2 +1,2 @@
-# Converting_Image_to_GB
-This automated system converts the image you have taken so it can be manually dropped into the selection box and automatically configured to upload directly into you Google Business Gallery. It generates a random caption depending upon the category chosen, includes a suburb or prompts if a suburb isn’t detected, and also automatically a file name
+Faster, Smarter Google Business Gallery Uploads
+Stop wasting time renaming files and writing captions from scratch. Just snap a photo, drop it into the selection box, and let the system handle the rest—generating category-matched captions, tagging the suburb (or prompting you when missing), and naming the file automatically for effortless upload to your Google Business Gallery.
