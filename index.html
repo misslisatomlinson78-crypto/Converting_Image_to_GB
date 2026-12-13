@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Business Gallery Photo Prep — Symes SA Solar Proofing And Pest Solutions</title>
+<style>
+  :root{
+    --ink:#1c2b26; --muted:#5a6b63; --brand:#0f6b4f; --brand-dark:#0a4f3a;
+    --bg:#f4f7f5; --card:#ffffff; --line:#d8e2dc; --accent:#f2b705;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--brand);color:#fff;padding:20px 16px;text-align:center}
+  header h1{margin:0;font-size:1.25rem;line-height:1.3}
+  header p{margin:6px 0 0;font-size:.9rem;opacity:.92}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  .step{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin:0 0 10px}
+  #drop{border:2px dashed var(--brand);border-radius:12px;padding:28px 16px;text-align:center;cursor:pointer;background:#eef6f2}
+  #drop.drag{background:#ddefe5}
+  #drop p{margin:4px 0;color:var(--muted);font-size:.95rem}
+  #drop strong{color:var(--brand-dark);font-size:1.05rem}
+  #previewWrap{display:none;text-align:center}
+  #preview{max-width:100%;max-height:320px;border-radius:10px;border:1px solid var(--line)}
+  label{display:block;font-weight:600;margin:0 0 6px;font-size:.95rem}
+  select,input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;background:#fff;color:var(--ink)}
+  .hint{font-size:.85rem;color:var(--muted);margin-top:6px}
+  .warn{display:none;color:#9a3412;font-weight:600;font-size:.9rem;margin-top:6px}
+  #captionOut{width:100%;min-height:84px;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;font-family:inherit;resize:vertical}
+  #fileNameOut{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem;word-break:break-all;background:#eef6f2;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  button{flex:1 1 auto;padding:13px 16px;border:0;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer}
+  .primary{background:var(--brand);color:#fff}
+  .primary:disabled{background:#9db8ae;cursor:not-allowed}
+  .secondary{background:#e6efe9;color:var(--brand-dark)}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:8px 16px 28px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Symes SA Solar Proofing And Pest Solutions</h1>
+  <p>Faster, smarter Google Business Gallery uploads</p>
+</header>
+<main>
+  <section class="card">
+    <p class="step">Step 1 — Add your photo</p>
+    <div id="drop" role="button" tabindex="0" aria-label="Choose a photo">
+      <strong>Tap to choose a photo</strong>
+      <p>or drag &amp; drop it here</p>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" hidden>
+    <div id="previewWrap">
+      <img id="preview" alt="Selected job photo">
+      <div class="row"><button type="button" class="secondary" id="changePhoto">Choose a different photo</button></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <p class="step">Step 2 — Job details</p>
+    <label for="category">Category</label>
+    <select id="category">
+      <option value="solar-panel-proofing">Solar panel proofing</option>
+      <option value="bird-proofing">Bird proofing</option>
+      <option value="pest-control">General pest control</option>
+      <option value="wasp-removal">Wasp removal</option>
+      <option value="spider-treatment">Spider treatment</option>
+      <option value="rodent-control">Rodent control</option>
+      <option value="possum-removal">Possum removal</option>
+      <option value="roof-inspection">Roof &amp; gutter inspection</option>
+    </select>
+    <div style="height:14px"></div>
+    <label for="suburb">Suburb</label>
+    <input type="text" id="suburb" list="suburbs" placeholder="Start typing the suburb…" autocomplete="off">
+    <datalist id="suburbs"></datalist>
+    <p class="warn" id="suburbWarn">Please enter the suburb so the caption and file name can include it.</p>
+    <p class="hint">The suburb goes into the caption and the file name, which helps the photo show up in local searches.</p>
+  </section>
+
+  <section class="card">
+    <p class="step">Step 3 — Caption &amp; file name</p>
+    <label for="captionOut">Caption (edit if you like)</label>
+    <textarea id="captionOut" placeholder="Your caption will appear here once you pick a category and suburb."></textarea>
+    <div class="row">
+      <button type="button" class="secondary" id="newCaption">↻ Different caption</button>
+      <button type="button" class="secondary" id="copyCaption">Copy caption</button>
+    </div>
+    <div style="height:14px"></div>
+    <label>File name</label>
+    <div id="fileNameOut">—</div>
+    <div class="row">
+      <button type="button" class="primary" id="download" disabled>Download renamed photo</button>
+    </div>
+    <p class="hint">The photo is converted to a Google-friendly JPEG (max 2048px) with location data removed. Then upload it to the Google Business Gallery and paste the caption.</p>
+  </section>
+</main>
+<footer>Symes SA Solar Proofing And Pest Solutions — photo prep tool. Nothing is uploaded anywhere; everything happens on your device.</footer>
+
+<script>
+const SUBURBS = ["Aberfoyle Park","Aldinga","Aldinga Beach","Belair","Blackwood","Brighton","Christies Beach","Clarendon","Coromandel Valley","Flagstaff Hill","Hackham","Hackham West","Hallett Cove","Happy Valley","Hawthorndene","Kangarilla","Lonsdale","Mawson Lakes","McLaren Vale","Morphett Vale","Mount Barker","Noarlunga","Noarlunga Downs","O'Halloran Hill","Old Reynella","Onkaparinga Hills","Panorama","Port Noarlunga","Reynella","Seaford","Seaford Meadows","Seaford Rise","Seacliff","Sheidow Park","St Marys","Strathalbyn","Trott Park","Victor Harbor","Willunga","Woodcroft"];
+
+const CAPTIONS = {
+  "solar-panel-proofing": [
+    "Solar panel proofing completed in {suburb} — mesh fitted around the panels to keep birds and pests out from underneath. Symes SA Solar Proofing And Pest Solutions.",
+    "Another {suburb} rooftop protected. Our solar panel proofing stops pigeons nesting under panels and keeps your system running clean.",
+    "Before the birds move in: solar panel bird proofing installed in {suburb} by Symes SA. Prompt, friendly and thorough.",
+    "Pigeons under your solar panels in {suburb}? We proof the gap so they can't get back in. Local, reliable, done right."
+  ],
+  "bird-proofing": [
+    "Bird proofing installed in {suburb} — keeping pigeons and pest birds off roofs, gutters and solar panels. Symes SA Solar Proofing And Pest Solutions.",
+    "No more nesting, mess or blocked gutters. Bird proofing completed for a happy {suburb} customer.",
+    "Humane bird proofing in {suburb}: barriers fitted so birds move on and stay out.",
+    "Another {suburb} roof bird-proofed by Edward from Symes SA. Helpful, prompt and professional."
+  ],
+  "pest-control": [
+    "General pest control treatment completed in {suburb}. Local business who knows his stuff and cares about doing a good job. Symes SA Pest Solutions.",
+    "Pest control done right in {suburb} — thorough treatment inside and out, with honest advice on keeping them away.",
+    "Another {suburb} home protected with a general pest treatment by Symes SA Solar Proofing And Pest Solutions.",
+    "Ants, spiders and cockroaches sorted in {suburb}. Same-day service where possible — just ask."
+  ],
+  "wasp-removal": [
+    "Wasp nest removed safely in {suburb}. Don't risk it yourself — Symes SA handles wasps quickly and safely.",
+    "Rip wasps! Nest treated and removed in {suburb} by Symes SA Solar Proofing And Pest Solutions.",
+    "European wasps dealt with in {suburb}. Prompt, friendly and a fantastic job, every time.",
+    "Wasp problem in {suburb}? We locate the nest, treat it and make the area safe again."
+  ],
+  "spider-treatment": [
+    "Spider treatment completed in {suburb} — webs removed and barrier spray applied inside and out. Symes SA Pest Solutions.",
+    "Redbacks and white-tails sorted in {suburb}. Thorough spider treatment by a local who cares.",
+    "Another {suburb} home spider-proofed. Ask Symes SA about a combined pest treatment."
+  ],
+  "rodent-control": [
+    "Rodent control in {suburb} — rats and mice dealt with, entry points checked and advice given to keep them out.",
+    "Noises in the roof in {suburb}? Symes SA rodent control finds the problem and fixes it.",
+    "Another {suburb} property protected from rats and mice by Symes SA Solar Proofing And Pest Solutions."
+  ],
+  "possum-removal": [
+    "Possum removed humanely in {suburb} and entry points proofed so it can't move back in. Symes SA.",
+    "Possum in the roof in {suburb}? We remove them safely and seal the gaps they used.",
+    "Another {suburb} roof quiet again after humane possum removal by Symes SA."
+  ],
+  "roof-inspection": [
+    "Roof and gutter inspection in {suburb} — checking for pest entry points, nesting and damage before it becomes a bigger problem.",
+    "Up on the roof in {suburb}: inspection completed by Symes SA Solar Proofing And Pest Solutions.",
+    "A quick roof check in {suburb} can save a costly repair later. Book yours with Symes SA."
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const drop = $("drop"), fileInput = $("fileInput"), preview = $("preview"), previewWrap = $("previewWrap");
+const categorySel = $("category"), suburbInput = $("suburb"), suburbWarn = $("suburbWarn");
+const captionOut = $("captionOut"), fileNameOut = $("fileNameOut"), downloadBtn = $("download");
+let currentFile = null, captionIndex = -1;
+
+$("suburbs").innerHTML = SUBURBS.map(s => `<option value="${s}">`).join("");
+
+function slug(text){
+  return text.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+}
+function suburb(){ return suburbInput.value.trim(); }
+function fileName(){
+  const s = suburb();
+  return s ? `${categorySel.value}-${slug(s)}-sa-symes-sa.jpg` : "—";
+}
+function pickCaption(forceNew){
+  const s = suburb();
+  if(!s){ captionOut.value = ""; return; }
+  const list = CAPTIONS[categorySel.value] || CAPTIONS["pest-control"];
+  let i;
+  do { i = Math.floor(Math.random() * list.length); } while(forceNew && list.length > 1 && i === captionIndex);
+  captionIndex = i;
+  captionOut.value = list[i].replaceAll("{suburb}", s);
+}
+function refresh(forceNew){
+  suburbWarn.style.display = suburb() ? "none" : "block";
+  pickCaption(forceNew);
+  fileNameOut.textContent = fileName();
+  downloadBtn.disabled = !(currentFile && suburb());
+}
+
+drop.addEventListener("click", () => fileInput.click());
+drop.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " ") fileInput.click(); });
+$("changePhoto").addEventListener("click", () => fileInput.click());
+["dragover","dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("drag"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("drag"); }));
+drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if(f) setFile(f); });
+fileInput.addEventListener("change", () => { if(fileInput.files[0]) setFile(fileInput.files[0]); });
+
+function setFile(f){
+  currentFile = f;
+  preview.src = URL.createObjectURL(f);
+  previewWrap.style.display = "block";
+  drop.style.display = "none";
+  refresh(false);
+  if(!suburb()) suburbInput.focus();
+}
+
+categorySel.addEventListener("change", () => refresh(true));
+suburbInput.addEventListener("input", () => refresh(false));
+$("newCaption").addEventListener("click", () => refresh(true));
+$("copyCaption").addEventListener("click", async () => {
+  if(!captionOut.value) return;
+  try { await navigator.clipboard.writeText(captionOut.value); $("copyCaption").textContent = "Copied ✓"; }
+  catch { captionOut.select(); document.execCommand("copy"); $("copyCaption").textContent = "Copied ✓"; }
+  setTimeout(() => $("copyCaption").textContent = "Copy caption", 1800);
+});
+
+downloadBtn.addEventListener("click", () => {
+  if(!currentFile || !suburb()) return;
+  const img = new Image();
+  img.onload = () => {
+    const max = 2048;
+    const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(blob => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName();
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }, "image/jpeg", 0.85);
+  };
+  img.src = URL.createObjectURL(currentFile);
+});
+
+refresh(false);
+suburbWarn.style.display = "none";
+</script>
+</body>
+</html>
